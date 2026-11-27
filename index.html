@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basketball Interactive Learning | AR VR GenAI</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--orange:#f28c28;--bg:#f2f5f8;--ink:#172536}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#10243a,#1769aa);color:#fff;padding:22px max(18px,calc((100% - 1100px)/2))}
+header h1{margin:0 0 6px;font-size:clamp(23px,4vw,35px)}header p{margin:0;opacity:.9}
+main{max-width:1100px;margin:20px auto;padding:0 16px}.hero,.panel{background:#fff;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #14283b12}
+.hero{border-left:6px solid var(--orange)}h2{margin:0 0 12px;color:var(--navy);font-size:21px}h3{margin:8px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e8eef5;color:#17324d}button.orange{background:var(--orange);color:#251707}button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}
+canvas{width:100%;height:320px;display:block;background:#e5eff7;border-radius:12px}
+label{display:block;font-weight:700;margin:9px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:8px;font:inherit}
+.small{font-size:13px;color:#5d6b78;line-height:1.5}.status{padding:10px;background:#eef5fb;border-radius:8px;margin:10px 0;font-size:14px}
+.result{white-space:pre-wrap;background:#f7f9fb;border:1px solid #dce4ec;padding:13px;border-radius:9px;min-height:65px;line-height:1.5}
+.hidden{display:none}.pill{display:inline-block;padding:5px 9px;background:#e7f1fa;border-radius:20px;font-size:12px;font-weight:bold}
+footer{text-align:center;color:#657382;padding:20px;font-size:12px}
+#vrCanvas{width:100%;height:360px;background:#101d2b;border-radius:12px;display:block}
+.choice{display:block;width:100%;text-align:left;margin:7px 0;background:#edf3f8;color:#18334d}.choice:focus{outline:3px solid var(--orange)}
+@media(max-width:600px){main{padding:0 10px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>🏀 Basketball Interactive Learning</h1><p>AR • VR • Generative AI | Nosarara Nosabatutu: Bersama belajar, bersama bertumbuh</p></header>
+<main>
+<section class="hero"><span class="pill">MINI PROJECT PEKERTI • PROTOTIPE</span><h2>Belajar bola basket secara imersif dan kolaboratif</h2>
+<p>Eksplorasi objek 3D melalui AR, jelajahi lapangan melalui mode VR, hasilkan program latihan dengan GenAI, dan selesaikan misi kolaborasi berlandaskan nilai Nosarara Nosabatutu.</p>
+<p class="small">Alur belajar 18–20 menit: pengenalan (2 menit), AR (4 menit), VR (4 menit), teknik dan misi lokal (4 menit), GenAI (3 menit), kuis/refleksi (3 menit).</p></section>
+<nav>
+<button onclick="show('ar')">AR Bola Basket</button><button onclick="show('vr')">VR Lapangan</button><button onclick="show('skills')">Teknik & Misi Lokal</button><button onclick="show('ai')">GenAI Coach</button><button onclick="show('quiz')">Kuis</button>
+</nav>
+
+<section id="ar" class="panel">
+<h2>1. Augmented Reality: Eksplorasi Bola Basket</h2>
+<div class="grid"><div><canvas id="ballCanvas"></canvas><p class="small">Mode 3D: seret objek untuk memutar. Gunakan tombol untuk mengubah ukuran.</p>
+<button class="secondary" onclick="resizeBall(1.15)">Perbesar</button> <button class="secondary" onclick="resizeBall(.87)">Perkecil</button> <button class="secondary" onclick="resetBall()">Reset</button></div>
+<div><h3>Tempatkan objek pada dunia nyata</h3><p>Mode AR menggunakan WebXR immersive-ar dan hit-test. Jalankan melalui HTTPS pada perangkat dan browser yang mendukung.</p>
+<button class="orange" id="startAR">Mulai AR</button> <button class="secondary" id="endAR" disabled>Akhiri AR</button>
+<div id="arStatus" class="status">Mode 3D siap. AR memerlukan dukungan WebXR, kamera, dan izin pengguna.</div>
+<p class="small">Setelah sesi AR aktif, gerakkan kamera perlahan untuk menemukan permukaan. Ketuk layar untuk menempatkan bola virtual.</p></div></div>
+</section>
+
+<section id="vr" class="panel hidden">
+<h2>2. Virtual Reality: Eksplorasi Lapangan Basket</h2>
+<p>Jelajahi lapangan 3D dari sudut pandang pemain. Pada browser/perangkat yang mendukung WebXR immersive-vr, gunakan tombol masuk VR. Tanpa headset, gunakan kontrol mouse/sentuh untuk melihat lapangan.</p>
+<canvas id="vrCanvas"></canvas>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="enterVR" class="orange">Masuk mode VR</button><button class="secondary" id="resetVR">Reset pandangan</button></div>
+<div id="vrStatus" class="status">Mode eksplorasi 3D siap. Dukungan immersive-vr bergantung pada perangkat/browser dan headset yang kompatibel.</div>
+<p class="small">Tugas eksplorasi: identifikasi ring, garis tengah, area three-point, dan posisi lima pemain. Gunakan gerakan drag atau sentuh untuk mengubah arah pandang.</p>
+</section>
+
+<section id="skills" class="panel hidden">
+<h2>3. Teknik Dasar dan Misi Nosarara Nosabatutu</h2>
+<div class="grid">
+<div><h3>Dribbling</h3><p>Kontrol bola dengan ujung jari, pantulkan di samping tubuh, tekuk lutut, dan pandangan ke depan.</p><button onclick="showTip('dri')">Poin observasi</button><div id="dri" class="result">Pilih poin observasi.</div></div>
+<div><h3>Passing</h3><p>Chest pass dilakukan dari depan dada, dorong bola ke sasaran, dan koordinasikan langkah serta kedua tangan.</p><button onclick="showTip('pas')">Poin observasi</button><div id="pas" class="result">Pilih poin observasi.</div></div>
+<div><h3>Shooting</h3><p>Jaga keseimbangan, arahkan siku tangan penembak ke sasaran, lepaskan bola, dan lakukan follow-through.</p><button onclick="showTip('sho')">Poin observasi</button><div id="sho" class="result">Pilih poin observasi.</div></div>
+</div>
+<div class="status"><b>Misi Nosarara Nosabatutu — Persaudaraan dan Persatuan.</b><br>Dalam kelompok, selesaikan rangkaian 10 operan dengan komunikasi yang baik. Setiap anggota harus menerima dan mengoper bola minimal satu kali. Kelompok berhasil jika semua anggota terlibat dan bola tidak jatuh lebih dari dua kali.</div>
+<label for="teamReflection">Refleksi kolaborasi: apa strategi kelompok agar semua anggota terlibat?</label><textarea id="teamReflection" rows="3" placeholder="Tuliskan refleksi kelompok..."></textarea>
+<button onclick="saveReflection()">Simpan refleksi pada sesi ini</button><div id="reflectionStatus" class="small"></div>
+</section>
+
+<section id="ai" class="panel hidden">
+<h2>4. GenAI Coach: Generator Variasi Latihan</h2>
+<p>AI menyusun program latihan berdasarkan kondisi dan kebutuhan mahasiswa. Hasilnya merupakan rancangan awal yang perlu ditinjau dosen sebelum praktik.</p>
+<div class="grid"><div>
+<label for="level">Tingkat kemampuan</label><select id="level"><option>Pemula</option><option>Menengah</option><option>Lanjutan</option></select>
+<label for="focus">Fokus latihan</label><select id="focus"><option>Dribbling</option><option>Passing</option><option>Shooting</option><option>Kombinasi dribbling, passing, dan shooting</option><option>Kerja sama tim dan komunikasi</option></select>
+<label for="duration">Durasi (menit)</label><select id="duration"><option>10</option><option selected>15</option><option>20</option><option>30</option></select>
+<label for="equipment">Peralatan</label><input id="equipment" value="Bola basket dan 4 cone">
+<label for="goal">Tujuan khusus</label><textarea id="goal" rows="2">Meningkatkan kontrol teknik dan kerja sama tim.</textarea>
+<label for="apiKey">Gemini API Key</label><input id="apiKey" type="password" placeholder="Masukkan API key saat demonstrasi">
+<p class="small">API key tidak disimpan oleh aplikasi. Jangan gunakan kunci pribadi pada komputer umum atau membagikan kunci. Untuk penggunaan produksi, API perlu dipanggil melalui backend yang aman.</p>
+<button class="orange" id="makePlan">Hasilkan program latihan dengan GenAI</button>
+</div><div><h3>Program latihan hasil AI</h3><div id="aiOutput" class="result">Isi parameter, masukkan Gemini API key, lalu tekan tombol untuk menghasilkan program latihan.</div><div id="aiStatus" class="small">Status: menunggu input.</div></div></div>
+</section>
+
+<section id="quiz" class="panel hidden">
+<h2>5. Kuis dan Umpan Balik</h2><div id="question"></div><div id="answers"></div><div id="feedback" class="status">Pilih jawaban.</div><button id="next" onclick="nextQuestion()">Soal berikutnya</button><p id="score" class="small">Skor: 0/0</p>
+</section>
+
+<section class="panel"><h2>Petunjuk penggunaan dan catatan teknis</h2>
+<ol><li>Gunakan menu AR untuk memutar dan mengubah ukuran model 3D; aktifkan AR jika perangkat mendukung.</li><li>Gunakan menu VR untuk eksplorasi lapangan. Mode mouse/sentuh tersedia sebagai fallback; immersive VR memerlukan perangkat kompatibel.</li><li>Pelajari teknik dasar dan selesaikan misi kolaborasi Nosarara Nosabatutu.</li><li>Masukkan parameter dan API key Gemini pada GenAI Coach untuk membuat variasi latihan.</li><li>Kerjakan kuis dan tuliskan refleksi.</li></ol>
+<p class="small"><b>Kompatibilitas:</b> AR dan VR WebXR memerlukan browser/perangkat yang mendukung fitur terkait, izin sensor/kamera, dan HTTPS. Model 3D lapangan dapat dieksplorasi tanpa headset. GenAI memerlukan koneksi internet, Gemini API key aktif, dan kuota API. Materi ini adalah pendamping pembelajaran; demonstrasi dan penilaian keterampilan lapangan tetap dilakukan dosen.</p></section>
+</main><footer>Basketball Interactive Learning • PJKR • Prototipe pembelajaran</footer>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+function setupRenderer(canvas, bg){const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});r.setPixelRatio(Math.min(devicePixelRatio,2));const s=new THREE.Scene();s.background=new THREE.Color(bg);const c=new THREE.PerspectiveCamera(45,1,.1,100);s.add(new THREE.HemisphereLight(0xffffff,0x667788,2));const l=new THREE.DirectionalLight(0xffffff,2);l.position.set(3,6,4);s.add(l);function size(){const w=canvas.clientWidth,h=canvas.clientHeight;r.setSize(w,h,false);c.aspect=w/h;c.updateProjectionMatrix()}window.addEventListener('resize',size);size();return {r,s,c,size}}
+const bc=document.querySelector('#ballCanvas'),B=setupRenderer(bc,0xe5eff7),ballGroup=new THREE.Group();B.s.add(ballGroup);const sphere=new THREE.Mesh(new THREE.SphereGeometry(.82,48,32),new THREE.MeshStandardMaterial({color:0xd97822,roughness:.8}));ballGroup.add(sphere);const seam=new THREE.MeshBasicMaterial({color:0x241c16});
+function addCurve(points){ballGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),100,.012,8,false),seam))}
+addCurve(Array.from({length:65},(_,i)=>{let a=i/64*Math.PI*2;return new THREE.Vector3(.826*Math.cos(a),.826*Math.sin(a),0)}));
+addCurve(Array.from({length:65},(_,i)=>{let a=i/64*Math.PI*2;return new THREE.Vector3(.826*Math.cos(a),0,.826*Math.sin(a))}));
+addCurve(Array.from({length:65},(_,i)=>{let a=i/64*Math.PI*2;return new THREE.Vector3(0,.826*Math.cos(a),.826*Math.sin(a))}));
+B.c.position.set(0,1,4);let bscale=1,drag=false,lx=0,ly=0;bc.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;bc.setPointerCapture(e.pointerId)});bc.addEventListener('pointerup',()=>drag=false);bc.addEventListener('pointermove',e=>{if(drag){ballGroup.rotation.y+=(e.clientX-lx)*.01;ballGroup.rotation.x+=(e.clientY-ly)*.01;lx=e.clientX;ly=e.clientY}});window.resizeBall=v=>{bscale=Math.max(.5,Math.min(1.8,bscale*v));ballGroup.scale.setScalar(bscale)};window.resetBall=()=>{bscale=1;ballGroup.scale.setScalar(1);ballGroup.rotation.set(.2,.4,0)};
+B.r.setAnimationLoop(()=>{if(!drag)ballGroup.rotation.y+=.0025;B.r.render(B.s,B.c)});
+
+// VR court: 3D court with markings, hoops and player markers
+const vc=document.querySelector('#vrCanvas'),V=setupRenderer(vc,0x14263a);V.c.position.set(0,8,13);V.c.lookAt(0,0,0);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(15,.12,8),new THREE.MeshStandardMaterial({color:0xc68a50}));floor.position.y=-.08;V.s.add(floor);
+const lineMat=new THREE.MeshBasicMaterial({color:0xffffff});
+function line(x1,z1,x2,z2,y=.0){const pts=[new THREE.Vector3(x1,y,z1),new THREE.Vector3(x2,y,z2)];V.s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.025,6,false),lineMat))}
+line(-7.4,-3.9,7.4,-3.9);line(-7.4,3.9,7.4,3.9);line(-7.4,-3.9,-7.4,3.9);line(7.4,-3.9,7.4,3.9);line(0,-3.9,0,3.9);
+const circle=new THREE.Mesh(new THREE.TorusGeometry(1.2,.025,8,64),lineMat);circle.rotation.x=Math.PI/2;circle.position.y=.01;V.s.add(circle);
+function hoop(x){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,2.7,12),new THREE.MeshStandardMaterial({color:0x333333}));pole.position.set(x,1.25,0);V.s.add(pole);const board=new THREE.Mesh(new THREE.BoxGeometry(.12,1.1,1.8),new THREE.MeshStandardMaterial({color:0xf1f4f6}));board.position.set(x+(x<0?-.18:.18),2.5,0);V.s.add(board);const rim=new THREE.Mesh(new THREE.TorusGeometry(.45,.045,8,32),new THREE.MeshStandardMaterial({color:0xe34a27}));rim.rotation.y=Math.PI/2;rim.position.set(x+(x<0?-.38:.38),2.15,0);V.s.add(rim)}hoop(-7);hoop(7);
+const playerColors=[0x1769aa,0x1769aa,0x1769aa,0xd94c3d,0xd94c3d];const positions=[[-3,-1],[-2,1],[-4,2],[3,-1],[4,1]];
+positions.forEach((p,i)=>{const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.85,16),new THREE.MeshStandardMaterial({color:playerColors[i]}));body.position.y=.65;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,16,16),new THREE.MeshStandardMaterial({color:0xe0b38b}));head.position.y=1.22;g.add(head);g.position.set(p[0],0,p[1]);V.s.add(g)});
+let vdrag=false,vx=0,vy=0;vc.addEventListener('pointerdown',e=>{vdrag=true;vx=e.clientX;vy=e.clientY;vc.setPointerCapture(e.pointerId)});vc.addEventListener('pointerup',()=>vdrag=false);vc.addEventListener('pointermove',e=>{if(vdrag){V.c.position.x-=(e.clientX-vx)*.025;V.c.position.z+=(e.clientY-vy)*.025;V.c.lookAt(0,0,0);vx=e.clientX;vy=e.clientY}});
+V.r.setAnimationLoop(()=>V.r.render(V.s,V.c));
+let vrSession=null;const vrStatus=document.querySelector('#vrStatus');
+document.querySelector('#enterVR').onclick=async()=>{try{if(!navigator.xr)throw Error('WebXR tidak tersedia pada browser ini.');const ok=await navigator.xr.isSessionSupported('immersive-vr');if(!ok)throw Error('Perangkat/browser belum mendukung immersive-vr. Mode 3D eksploratif tetap tersedia.');vrSession=await navigator.xr.requestSession('immersive-vr');await V.r.xr.setSession(vrSession);vrStatus.textContent='Sesi immersive VR aktif. Gunakan kontrol headset untuk melihat lapangan.';vrSession.addEventListener('end',()=>{vrStatus.textContent='Sesi VR berakhir.';vrSession=null})}catch(e){vrStatus.textContent='VR headset belum dapat dimulai: '+e.message}};
+document.querySelector('#resetVR').onclick=()=>{V.c.position.set(0,8,13);V.c.lookAt(0,0,0);};
+let arSession=null,arRenderer=null,arHit=null,arSpace=null,arReticle=null,arBall=null;
+document.querySelector('#startAR').onclick=async()=>{const status=document.querySelector('#arStatus');try{if(!navigator.xr)throw Error('WebXR tidak tersedia.');if(!await navigator.xr.isSessionSupported('immersive-ar'))throw Error('Perangkat/browser belum mendukung immersive-ar. Gunakan mode 3D.');arSession=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test']});arRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true});arRenderer.xr.enabled=true;arRenderer.setSize(innerWidth,innerHeight);arRenderer.domElement.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:50';document.body.appendChild(arRenderer.domElement);const s=new THREE.Scene(),c=new THREE.PerspectiveCamera();s.add(new THREE.HemisphereLight(0xffffff,0x777777,2));arBall=new THREE.Mesh(new THREE.SphereGeometry(.13,32,24),new THREE.MeshStandardMaterial({color:0xd97822}));arBall.visible=false;s.add(arBall);arReticle=new THREE.Mesh(new THREE.RingGeometry(.09,.12,32),new THREE.MeshBasicMaterial({color:0x35dd88}));arReticle.rotation.x=-Math.PI/2;arReticle.matrixAutoUpdate=false;arReticle.visible=false;s.add(arReticle);const viewer=await arSession.requestReferenceSpace('viewer');arHit=await arSession.requestHitTestSource({space:viewer});arSpace=await arSession.requestReferenceSpace('local');await arRenderer.xr.setSession(arSession);arSession.addEventListener('select',()=>{if(arReticle.visible){arBall.position.setFromMatrixPosition(arReticle.matrix);arBall.visible=true}});arRenderer.setAnimationLoop((t,frame)=>{if(frame){const hits=frame.getHitTestResults(arHit);if(hits.length){arReticle.visible=true;arReticle.matrix.fromArray(hits[0].getPose(arSpace).transform.matrix)}else arReticle.visible=false}arRenderer.render(s,c)});status.textContent='AR aktif. Cari permukaan dan ketuk layar untuk menempatkan bola.';document.querySelector('#startAR').disabled=true;document.querySelector('#endAR').disabled=false;arSession.addEventListener('end',endAR)}catch(e){status.textContent='AR tidak dapat dimulai: '+e.message}};
+function endAR(){if(arRenderer){arRenderer.setAnimationLoop(null);arRenderer.domElement.remove();arRenderer.dispose();arRenderer=null}arSession=null;document.querySelector('#startAR').disabled=false;document.querySelector('#endAR').disabled=true;document.querySelector('#arStatus').textContent='Sesi AR berakhir.'}
+document.querySelector('#endAR').onclick=()=>arSession?.end();
+</script>
+<script>
+function show(id){['ar','vr','skills','ai','quiz'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}window.show=show;
+const tips={dri:'Amati: kontrol dengan ujung jari; pantulkan bola di samping tubuh; lutut sedikit ditekuk; pandangan ke depan. Latihan: dribble tangan kanan dan kiri masing-masing 30 detik.',pas:'Amati: bola di depan dada; siku menekuk; langkahkan kaki; dorong bola ke dada pasangan; akhiri dengan jari mengarah ke sasaran. Latihan: 3 set × 10 operan.',sho:'Amati: posisi kaki seimbang; siku tangan penembak mengarah ke ring; tangan penyeimbang di sisi bola; lecutkan pergelangan; lakukan follow-through. Latihan: 3 set × 8 tembakan jarak dekat.'};
+function showTip(id){document.getElementById(id).textContent=tips[id]}window.showTip=showTip;
+function saveReflection(){const v=document.getElementById('teamReflection').value.trim();document.getElementById('reflectionStatus').textContent=v?'Refleksi dicatat pada tampilan sesi ini.':'Tuliskan refleksi terlebih dahulu.'}window.saveReflection=saveReflection;
+document.getElementById('makePlan').onclick=async()=>{const key=document.getElementById('apiKey').value.trim(),out=document.getElementById('aiOutput'),st=document.getElementById('aiStatus');if(!key){st.textContent='Masukkan Gemini API key terlebih dahulu.';return}const level=document.getElementById('level').value,focus=document.getElementById('focus').value,duration=document.getElementById('duration').value,equipment=document.getElementById('equipment').value,goal=document.getElementById('goal').value;out.textContent='Menyusun program latihan…';st.textContent='Menghubungi Gemini API.';const prompt=`Bertindak sebagai asisten dosen pendidikan jasmani. Buat program latihan bola basket berbahasa Indonesia yang aman dan realistis. Tingkat kemampuan: ${level}. Fokus: ${focus}. Durasi total: ${duration} menit. Peralatan: ${equipment}. Tujuan: ${goal}. Sertakan judul, tujuan, pemanasan, 3-5 aktivitas berurutan dengan durasi dan repetisi/set, instruksi teknik, indikator keberhasilan, modifikasi tingkat kesulitan, dan satu unsur kerja sama Nosarara Nosabatutu bila sesuai. Total durasi harus sesuai. Hindari klaim medis.`;try{const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.7,maxOutputTokens:1300}})});const data=await response.json();if(!response.ok)throw Error(data.error?.message||'Permintaan API gagal');out.textContent=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('\\n')||'Tidak ada keluaran.';st.textContent='Berhasil: program latihan dibuat oleh GenAI berdasarkan parameter input.'}catch(e){out.textContent='GenAI belum berhasil dijalankan.\\n'+e.message+'\\nPeriksa API key, kuota, koneksi internet, dan akses API.';st.textContent='Gagal menghubungi GenAI.'}};
+const qs=[{q:'Teknik mengontrol bola sambil bergerak disebut …',a:['Dribbling','Rebound','Pivot'],c:0,why:'Dribbling adalah memantulkan bola secara terkendali sambil bergerak.'},{q:'Operan yang dilepaskan dari depan dada disebut …',a:['Bounce pass','Chest pass','Overhead pass'],c:1,why:'Chest pass dilakukan dari depan dada menuju sasaran.'},{q:'Nilai Nosarara Nosabatutu dalam misi passing menekankan …',a:['Keunggulan individu saja','Persaudaraan dan kerja sama','Menghindari komunikasi'],c:1,why:'Nilai ini diwujudkan melalui keterlibatan, komunikasi, dan kerja sama seluruh anggota.'}];let qi=0,score=0,answered=false;
+function renderQ(){answered=false;const q=qs[qi];document.getElementById('question').innerHTML='<b>Soal '+(qi+1)+'/'+qs.length+': '+q.q+'</b>';const a=document.getElementById('answers');a.innerHTML='';q.a.forEach((v,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>answer(i);a.appendChild(b)});document.getElementById('feedback').textContent='Pilih satu jawaban.';document.getElementById('next').textContent=qi===qs.length-1?'Ulangi kuis':'Soal berikutnya'}
+function answer(i){if(answered)return;answered=true;const q=qs[qi];if(i===q.c)score++;document.getElementById('feedback').textContent=(i===q.c?'Tepat! ':'Belum tepat. ')+q.why;document.getElementById('score').textContent='Skor: '+score+'/'+(qi+1)}
+function nextQuestion(){if(qi===qs.length-1){qi=0;score=0}else qi++;renderQ();document.getElementById('score').textContent='Skor: '+score+'/'+qi}window.nextQuestion=nextQuestion;renderQ();
+</script>
+</body></html>
